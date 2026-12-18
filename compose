@@ -1,0 +1,31 @@
+#!/bin/sh
+# Одинаковая команда для Docker Desktop и Colima без плагина Compose.
+set -eu
+cd "$(dirname "$0")"
+if docker compose version >/dev/null 2>&1; then
+    exec docker compose "$@"
+fi
+if command -v docker-compose >/dev/null 2>&1; then
+    exec docker-compose "$@"
+fi
+if [ "$(uname -sm)" != "Darwin arm64" ]; then
+    echo "Нужен Docker Compose v2 с поддержкой up --wait." >&2
+    exit 1
+fi
+
+# На macOS с Apple Silicon можно оставить системную установку Docker без изменений.
+version=v2.39.4
+file=docker-compose-darwin-aarch64
+sha=718d09670f2017cdb7bfabccebdbf00b3f971a7e560afc13512b4334796e3cf0
+cache="${TMPDIR:?}/mai-compose-$version"
+mkdir -p "$cache"
+cd "$cache"
+if [ ! -f "$file" ]; then
+    tmp=$(mktemp "$file.XXXXXX")
+    curl -fsSL "https://github.com/docker/compose/releases/download/$version/$file" -o "$tmp"
+    mv "$tmp" "$file"
+fi
+printf '%s  %s\n' "$sha" "$file" | shasum -a 256 --status -c -
+chmod +x "$file"
+cd - >/dev/null
+exec "$cache/$file" "$@"

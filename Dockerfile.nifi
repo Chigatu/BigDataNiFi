@@ -1,0 +1,2 @@
+FROM apache/nifi:1.28.1
+ADD --chmod=0644 --checksum=sha256:157963d60ae66d607e09466e8c0cdf8087e9cb20d0159899ffca96bca2528460 https://repo.maven.apache.org/maven2/org/postgresql/postgresql/42.7.7/postgresql-42.7.7.jar /opt/nifi/postgresql.jar
